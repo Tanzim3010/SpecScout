@@ -1,13 +1,25 @@
 import { Module } from "@nestjs/common";
+import { ConfigModule, ConfigService } from "@nestjs/config";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { dataSourceOptions } from "@/config/.";
+import { dataSourceOptions } from "@/config/database.config";
 
-/*
- * Import and provide base typeorm (postgres) related classes.
- *
- * @module
- */
 @Module({
-  imports: [TypeOrmModule.forRoot(dataSourceOptions)],
+  imports: [
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        const runtimeUrl =
+          configService.get<string>("DATABASE_URL") ??
+          configService.get<string>("DATABASE_URL_UNPOOLED");
+
+        return {
+          ...dataSourceOptions,
+          ...(runtimeUrl ? { url: runtimeUrl } : {}),
+          autoLoadEntities: true,
+        };
+      },
+    }),
+  ],
 })
 export class PostgresDatabaseProviderModule {}
