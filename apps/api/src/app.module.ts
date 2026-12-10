@@ -1,26 +1,25 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { EventEmitterModule } from "@nestjs/event-emitter";
+import global_config from "@/config/global_config";
 import { PostgresDatabaseProviderModule } from "@/providers/database/postgres/provider.module";
+import { CatalogModule } from "@/modules/catalog/catalog.module";
+import { IngestionModule } from "@/modules/ingestion/ingestion.module";
+import { PcBuilderModule } from "@/modules/pc-builder/pc-builder.module";
 import { AppController } from "@/src/app.controller";
 import { AppService } from "@/src/app.service";
-import global_config from "@/config/global_config";
-import { BullModule } from "@nestjs/bull";
 
 @Module({
   imports: [
-    PostgresDatabaseProviderModule,
-
-    ConfigModule.forRoot({
-      isGlobal: true,
-      load: [],
-    }),
-    BullModule.forRoot({
-      url: process.env.REDIS_URL,
-    }),
     ConfigModule.forRoot({
       isGlobal: true,
       load: [global_config],
     }),
+    EventEmitterModule.forRoot(),
+    PostgresDatabaseProviderModule,
+    CatalogModule,
+    IngestionModule,
+    PcBuilderModule,
   ],
   controllers: [AppController],
   providers: [AppService],

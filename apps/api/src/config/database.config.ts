@@ -7,9 +7,6 @@ import { camelCase, snakeCase } from "typeorm/util/StringUtils";
 import * as dotenv from "dotenv";
 dotenv.config();
 
-/**
- * Snake naming will be used in database operations
- */
 export class SnakeNamingStrategy
   extends DefaultNamingStrategy
   implements NamingStrategyInterface
@@ -18,7 +15,7 @@ export class SnakeNamingStrategy
     if (customName) return customName;
     const snakeCasedClassName = snakeCase(className);
     const splittedClassName = snakeCasedClassName.split("_");
-    const lastWord = splittedClassName[splittedClassName.length];
+    const lastWord = splittedClassName[splittedClassName.length - 1];
     switch (lastWord) {
       case "status":
         return `${snakeCasedClassName}es`;
@@ -75,23 +72,28 @@ export class SnakeNamingStrategy
   }
 }
 
+const databaseUrl = process.env.DATABASE_URL;
+
 export const dataSourceOptions: DataSourceOptions = {
   type: "postgres",
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : undefined,
-  username: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_DATABASE,
+  ...(databaseUrl
+    ? { url: databaseUrl }
+    : {
+        host: process.env.DB_HOST,
+        port: process.env.DB_PORT ? parseInt(process.env.DB_PORT, 10) : 5432,
+        username: process.env.DB_USER,
+        password: process.env.DB_PASSWORD,
+        database: process.env.DB_DATABASE,
+      }),
   schema: "public",
   entities: [__dirname + "/../modules/**/entities/*.entity.{ts,js}"],
   namingStrategy: new SnakeNamingStrategy(),
-  migrations: [__dirname + "/../database/migrations/*.ts"],
-  logging: process.env.NODE_DB_ENV
-    ? process.env.NODE_DB_ENV == "development"
-      ? false
-      : false
-    : false,
+  migrations: [__dirname + "/../database/migrations/*{.ts,.js}"],
+  logging: false,
   synchronize: false,
+  extra: {
+    max: 5,
+  },
 };
 
 export default dataSourceOptions;
