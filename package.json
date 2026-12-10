@@ -1,0 +1,9 @@
+{
+  "name": "specscout-monorepo",
+  "private": true,
+  "scripts": {
+    "build:shared": "pnpm --filter @specscout/shared build",
+    "dev:api": "pnpm --filter @specscout/api start:dev",
+    "dev:web": "pnpm --filter @specscout/web dev"
+  }
+}

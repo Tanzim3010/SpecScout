@@ -1,0 +1,26 @@
+export enum ProductCategory {
+  CPU = 'CPU',
+  GPU = 'GPU',
+  MOTHERBOARD = 'MOTHERBOARD',
+  RAM = 'RAM',
+  STORAGE = 'STORAGE',
+  PSU = 'PSU',
+  CASING = 'CASING',
+  COOLER = 'COOLER',
+  MONITOR = 'MONITOR',
+  PERIPHERAL = 'PERIPHERAL',
+}
+
+export enum StockStatus {
+  IN_STOCK = 'IN_STOCK',
+  OUT_OF_STOCK = 'OUT_OF_STOCK',
+  UPCOMING = 'UPCOMING',
+  CALL_FOR_PRICE = 'CALL_FOR_PRICE',
+}
+
+export enum MatchStatus {
+  AUTO_MATCHED = 'AUTO_MATCHED',
+  VERIFIED = 'VERIFIED',
+  NEEDS_REVIEW = 'NEEDS_REVIEW',
+  AMBIGUOUS_VARIANT = 'AMBIGUOUS_VARIANT',
+}
