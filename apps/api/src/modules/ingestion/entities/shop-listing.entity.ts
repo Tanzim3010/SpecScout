@@ -8,7 +8,7 @@ import {
   Index,
   UpdateDateColumn,
 } from "typeorm";
-import { MatchStatus, StockStatus } from "@specscout/shared";
+import { MatchStatus, StockStatus, ProductCategory } from "@specscout/shared";
 import { ShopEntity } from "@/modules/ingestion/entities/shop.entity";
 import { PriceHistoryEntity } from "@/modules/ingestion/entities/price-history.entity";
 
@@ -41,6 +41,17 @@ export class ShopListingEntity {
 
   @Column({ name: "raw_sku", type: "varchar", length: 120, nullable: true })
   rawSku!: string | null;
+
+  @Column({
+    name: "category_hint",
+    type: "enum",
+    enum: ProductCategory,
+    nullable: true,
+  })
+  categoryHint!: ProductCategory | null;
+
+  @Column({ name: "image_url", type: "text", nullable: true })
+  imageUrl!: string | null;
 
   @Column({ name: "detected_variant", type: "varchar", length: 120, nullable: true })
   detectedVariant!: string | null;

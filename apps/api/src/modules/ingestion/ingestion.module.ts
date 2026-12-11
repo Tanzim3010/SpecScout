@@ -10,6 +10,7 @@ import { UltratechScraperStrategy } from "@/modules/ingestion/strategies/ultrate
 import { ShopScraperFactory } from "@/modules/ingestion/strategies/scraper.factory";
 import { IngestionService } from "@/modules/ingestion/application/ingestion.service";
 import { IngestionController } from "@/modules/ingestion/presentation/ingestion.controller";
+import { IngestionFacade } from "./ingestion.facade";
 
 @Module({
   imports: [
@@ -25,7 +26,8 @@ import { IngestionController } from "@/modules/ingestion/presentation/ingestion.
     UltratechScraperStrategy,
     ShopScraperFactory,
     IngestionService,
+    IngestionFacade,
   ],
-  exports: [IngestionService],
+  exports: [IngestionService, IngestionFacade],
 })
 export class IngestionModule {}

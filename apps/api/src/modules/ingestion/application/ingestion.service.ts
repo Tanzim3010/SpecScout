@@ -2,7 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { InjectRepository } from "@nestjs/typeorm";
 import { DataSource, Repository } from "typeorm";
-import { MatchStatus } from "@specscout/shared";
+import { MatchStatus, ProductCategory } from "@specscout/shared";
 import {
   DOMAIN_EVENTS,
   ListingPriceChangedEvent,
@@ -79,6 +79,8 @@ export class IngestionService {
       externalUrl: string;
       rawTitle: string;
       rawSku: string | null;
+      categoryHint: ProductCategory;
+         imageUrl?: string | null;
       currentPrice: number | null;
       regularPrice: number | null;
       stockStatus: ShopListingEntity["stockStatus"];
@@ -105,6 +107,8 @@ export class IngestionService {
           externalUrl: item.externalUrl,
           rawTitle: item.rawTitle,
           rawSku: item.rawSku,
+          categoryHint: item.categoryHint,
+            imageUrl: item.imageUrl ?? null,
           currentPrice: item.currentPrice,
           regularPrice: item.regularPrice,
           stockStatus: item.stockStatus,
@@ -123,6 +127,8 @@ export class IngestionService {
         existing.regularPrice = item.regularPrice;
         existing.stockStatus = item.stockStatus;
         existing.lastScrapedAt = now;
+        existing.categoryHint = item.categoryHint;
+              if (item.imageUrl) existing.imageUrl = item.imageUrl;
 
         savedListing = await listingRepo.save(existing);
       }

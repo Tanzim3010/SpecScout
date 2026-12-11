@@ -30,16 +30,14 @@ export class UltratechScraperStrategy implements IShopScraperStrategy {
 
   getCategoryTargets(): CategoryTarget[] {
     return [
-      {
-        category: ProductCategory.CPU,
-        url: `${this.baseUrl}/processor`,
-        maxPages: 1,
-      },
-      {
-        category: ProductCategory.GPU,
-        url: `${this.baseUrl}/graphics-card`,
-        maxPages: 1,
-      },
+      { category: ProductCategory.CPU, url: `${this.baseUrl}/processor`, maxPages: 1 },
+      { category: ProductCategory.GPU, url: `${this.baseUrl}/graphics-card`, maxPages: 1 },
+      { category: ProductCategory.MOTHERBOARD, url: `${this.baseUrl}/motherboard`, maxPages: 1 },
+      { category: ProductCategory.RAM, url: `${this.baseUrl}/ram`, maxPages: 1 },
+      { category: ProductCategory.STORAGE, url: `${this.baseUrl}/ssd`, maxPages: 1 },
+      { category: ProductCategory.PSU, url: `${this.baseUrl}/power-supply`, maxPages: 1 },
+      { category: ProductCategory.CASING, url: `${this.baseUrl}/casing`, maxPages: 1 },
+      { category: ProductCategory.MONITOR, url: `${this.baseUrl}/monitor`, maxPages: 1 },
     ];
   }
 
