@@ -3,11 +3,12 @@ import { ConfigModule } from "@nestjs/config";
 import { EventEmitterModule } from "@nestjs/event-emitter";
 import global_config from "@/config/global_config";
 import { PostgresDatabaseProviderModule } from "@/providers/database/postgres/provider.module";
-import { CatalogModule } from "@/modules/catalog/catalog.module";
+import { CatalogModule } from "@/src/modules/catalog/catalog.module";
 import { IngestionModule } from "@/modules/ingestion/ingestion.module";
 import { PcBuilderModule } from "@/modules/pc-builder/pc-builder.module";
 import { AppController } from "@/src/app.controller";
 import { AppService } from "@/src/app.service";
+import { MatchingModule } from "@/modules/matching/matching.module";
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { AppService } from "@/src/app.service";
     PostgresDatabaseProviderModule,
     CatalogModule,
     IngestionModule,
+    MatchingModule,
     PcBuilderModule,
   ],
   controllers: [AppController],

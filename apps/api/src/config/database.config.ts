@@ -92,7 +92,7 @@ export const dataSourceOptions: DataSourceOptions = {
   logging: false,
   synchronize: false,
   extra: {
-    max: 5,
+    max: 10,
   },
 };
 
