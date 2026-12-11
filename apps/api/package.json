@@ -27,7 +27,8 @@
     "seeder:run": "node dist/seeder",
     "seeder:refresh": "node dist/seeder --refresh",
     "seeder:run:dev": "ts-node -r tsconfig-paths/register src/seeder",
-    "seeder:refresh:dev": "ts-node -r tsconfig-paths/register src/seeder --refresh"
+    "seeder:refresh:dev": "ts-node -r tsconfig-paths/register src/seeder --refresh",
+    "scrape:dev": "ts-node -P tsconfig.json -r tsconfig-paths/register src/script/scrape.ts"
   },
   "dependencies": {
     "@nest-lab/throttler-storage-redis": "^1.1.0",
@@ -51,6 +52,7 @@
     "argon2": "^0.44.0",
     "axios": "^1.13.1",
     "bull": "^4.16.5",
+    "cheerio": "^1.2.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
     "cookie-parser": "^1.4.7",
