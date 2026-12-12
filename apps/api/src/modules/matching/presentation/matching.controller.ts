@@ -30,4 +30,9 @@ export class MatchingController {
   ) {
     return this.matcherService.assignManualMatch(listingId, dto.canonicalProductId);
   }
+
+  @Post("reanalyze")
+  reanalyzeCatalog() {
+    return this.matcherService.reanalyzeAllCanonicals();
+  }
 }

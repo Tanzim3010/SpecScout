@@ -30,6 +30,15 @@ export interface ICatalogRepository {
   findBySlug(slug: string): Promise<CanonicalProductEntity | null>;
   findByIds(ids: string[]): Promise<CanonicalProductEntity[]>;
   findAllForMatching(): Promise<FuzzyCandidate[]>;
+  findAll(): Promise<CanonicalProductEntity[]>;
+  updateNormalization(
+    id: string,
+    data: {
+      normalizedName: string;
+      variantSignature: string | null;
+      specs: ProductSpecs;
+    },
+  ): Promise<void>;
   findAllSlugs(): Promise<string[]>;
   bulkCreateCanonical(
     items: Array<{

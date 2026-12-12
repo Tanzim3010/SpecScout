@@ -10,7 +10,7 @@ import { ProductCategory } from "@specscout/shared";
 
 export interface ProductSpecs {
   socket?: string;
-  ramType?: "DDR4" | "DDR5";
+  ramType?: "DDR3" | "DDR4" | "DDR5";
   formFactor?: "ATX" | "MATX" | "ITX";
   tdpWatts?: number;
   wattage?: number;
