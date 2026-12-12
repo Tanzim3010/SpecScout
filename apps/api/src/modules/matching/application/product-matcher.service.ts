@@ -268,4 +268,23 @@ export class ProductMatcherService {
       summary.inStockCount,
     );
   }
+
+  async reanalyzeAllCanonicals(): Promise<{ updated: number }> {
+    const all = await this.catalogFacade.getAllCanonicals();
+    const chunkSize = 15;
+    for (let i = 0; i < all.length; i += chunkSize) {
+      const chunk = all.slice(i, i + chunkSize);
+      await Promise.all(
+        chunk.map((product) => {
+          const analyzed = this.normalizer.analyze(product.name, product.category);
+          return this.catalogFacade.updateCanonicalNormalization(product.id, {
+            normalizedName: analyzed.normalizedName,
+            variantSignature: analyzed.variantSignature,
+            specs: analyzed.specs,
+          });
+        }),
+      );
+    }
+    return { updated: all.length };
+  }
 }

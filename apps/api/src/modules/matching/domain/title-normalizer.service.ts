@@ -58,7 +58,13 @@ export class TitleNormalizerService {
     const specs = this.extractSpecs(rawTitle, category);
 
     let normalized = rawTitle.toLowerCase();
-    normalized = normalized.replace(/\b(\d+)g\b/gi, "$1gb");
+    // Only normalize VRAM/RAM shorthand like 6G -> 6gb, NEVER CPU models like 3200G
+    if (category !== ProductCategory.CPU) {
+      normalized = normalized.replace(
+        /\b(4|6|8|12|16|24|32|48|64)g\b/gi,
+        "$1gb",
+      );
+    }
     normalized = normalized.replace(/\bg\.skill\b/gi, "gskill");
 
     for (const pattern of NOISE_PATTERNS) {
@@ -99,7 +105,7 @@ export class TitleNormalizerService {
     }
 
     const criticalTokens = [
-      "ti", "super", "xt", "xtx", "x3d", "oc", "ddr4", "ddr5", "tray", "box", "v2",
+      "ti", "super", "xt", "xtx", "x3d", "oc", "ddr3", "ddr4", "ddr5", "tray", "box", "v2",
     ];
     for (const token of criticalTokens) {
       if (setA.has(token) !== setB.has(token)) {
@@ -146,12 +152,16 @@ export class TitleNormalizerService {
     rawTitle: string,
     category: ProductCategory,
   ): string | null {
-    const lower = rawTitle.toLowerCase().replace(/\b(\d+)g\b/gi, "$1gb");
-    const tags = new Set<string>();
+    let lower = rawTitle.toLowerCase();
+    if (category !== ProductCategory.CPU) {
+      lower = lower.replace(/\b(4|6|8|12|16|24|32|48|64)g\b/gi, "$1gb");
+    }
 
+    const tags = new Set<string>();
     const capMatches = lower.match(/\b(\d+gb|\d+tb)\b/g);
     capMatches?.forEach((m) => tags.add(m));
 
+    if (/\bddr3\b/.test(lower)) tags.add("ddr3");
     if (/\bddr4\b/.test(lower)) tags.add("ddr4");
     if (/\bddr5\b/.test(lower)) tags.add("ddr5");
     if (/\boc\b/.test(lower)) tags.add("oc");
@@ -163,6 +173,8 @@ export class TitleNormalizerService {
     if (/\bv2\b/.test(lower)) tags.add("v2");
     if (/\btray\b/.test(lower)) tags.add("tray");
     if (/\bbox(ed)?\b/.test(lower)) tags.add("box");
+    if (/\bbulk\b/.test(lower)) tags.add("bulk");
+
     if (category === ProductCategory.PERIPHERAL) {
       if (/\btwo port|dual 3\.5/.test(lower)) tags.add("two-port");
       if (/\bsingle port|usb\b/.test(lower)) tags.add("single-port");
@@ -176,34 +188,91 @@ export class TitleNormalizerService {
     const lower = rawTitle.toLowerCase();
     const specs: ProductSpecs = {};
 
+    const hasChipset = (codes: string): boolean =>
+      new RegExp(
+        `(?:^|[\\s-/])(?:ga-|xn-|un-|pro[- ]?)?(?:${codes})(?![0-9])[a-z0-9]*(?=$|[\\s-/])`,
+        "i",
+      ).test(lower);
+
+    // Socket detection across AMD & Intel CPUs and Motherboards
     if (
       /\bam5\b/.test(lower) ||
-      /\b(7500f|7600|7700|7800x3d|9600x|9700x|9800x3d|b650|x670|b850|a620)\b/.test(lower)
+      /\bryzen\b.*\b[789]\d{3}[a-z0-9]*\b/.test(lower) ||
+      hasChipset("a620|b650e?|x670e?|b840|b850|x870e?")
     ) {
       specs.socket = "AM5";
     } else if (
       /\bam4\b/.test(lower) ||
-      /\b(3200g|5500|5600|5600g|5700x|5800x3d|a520|b450|b550)\b/.test(lower)
+      /\bryzen\b.*\b[1-5]\d{3}[a-z0-9]*\b/.test(lower) ||
+      /\bathlon\b.*\b(200ge|300ge|3000g)\b/.test(lower) ||
+      hasChipset("a320|b350|x370|b450|x470|a520|b550|x570")
     ) {
       specs.socket = "AM4";
     } else if (
+      /\blga\s?1851\b/.test(lower) ||
+      /\bcore ultra\b/.test(lower) ||
+      hasChipset("h810|b860|z890")
+    ) {
+      specs.socket = "LGA1851";
+    } else if (
       /\blga\s?1700\b/.test(lower) ||
-      /\b(12100|12400|13400|14400|14600k|h610|b660|b760|z790)\b/.test(lower)
+      /\bi[3579][-\s]?(12|13|14)\d{3}[a-z]*\b/.test(lower) ||
+      /\bg7400\b/.test(lower) ||
+      hasChipset("h610|b660|h670|z690|b760|z790")
     ) {
       specs.socket = "LGA1700";
+    } else if (
+      /\blga\s?1200\b/.test(lower) ||
+      /\bi[3579][-\s]?(10|11)\d{3}[a-z]*\b/.test(lower) ||
+      /\bg6[456]\d{2}\b/.test(lower) ||
+      hasChipset("h410|b460|h470|z490|h510|b560|z590")
+    ) {
+      specs.socket = "LGA1200";
+    } else if (
+      /\blga\s?1151\b/.test(lower) ||
+      /\bi[3579][-\s]?[6789]\d{3}[a-z]*\b/.test(lower) ||
+      hasChipset("h110|b150|b250|h310|b360|b365|z370|z390")
+    ) {
+      specs.socket = "LGA1151";
+    } else if (
+      /\blga\s?1150\b/.test(lower) ||
+      /\bi[3579][-\s]?4\d{3}[a-z]*\b/.test(lower) ||
+      hasChipset("h81|b85|z97")
+    ) {
+      specs.socket = "LGA1150";
+    } else if (
+      /\blga\s?1155\b/.test(lower) ||
+      /\bi[3579][-\s]?[23]\d{3}[a-z]*\b/.test(lower) ||
+      hasChipset("h61|b75|z77")
+    ) {
+      specs.socket = "LGA1155";
     }
 
+    // RAM type detection
     if (/\bddr5\b/.test(lower)) specs.ramType = "DDR5";
     else if (/\bddr4\b/.test(lower)) specs.ramType = "DDR4";
-    else if (specs.socket === "AM5") specs.ramType = "DDR5";
-    else if (specs.socket === "AM4") specs.ramType = "DDR4";
+    else if (/\bddr3\b/.test(lower)) specs.ramType = "DDR3";
+    else if (specs.socket === "AM5" || specs.socket === "LGA1851") specs.ramType = "DDR5";
+    else if (specs.socket === "AM4" || specs.socket === "LGA1200") specs.ramType = "DDR4";
+    else if (specs.socket === "LGA1155" || specs.socket === "LGA1150") specs.ramType = "DDR3";
 
-    if (/\bm-?atx|micro[- ]?atx\b/.test(lower)) specs.formFactor = "MATX";
-    else if (/\bmini[- ]?itx|itx\b/.test(lower)) specs.formFactor = "ITX";
-    else if (/\batx\b/.test(lower)) specs.formFactor = "ATX";
+    // Form factor detection (including [chipset]M like H610M, B450MX, A520MS)
+    if (
+      /\bm-?atx|micro[- ]?atx\b/.test(lower) ||
+      (category === ProductCategory.MOTHERBOARD &&
+        /(?:h61|h81|h110|h310|h410|h510|h610|a320|a520|b450|b550|b650|b660|b760|b850)m[a-z0-9]*/i.test(
+          lower,
+        ))
+    ) {
+      specs.formFactor = "MATX";
+    } else if (/\bmini[- ]?itx|itx\b/.test(lower)) {
+      specs.formFactor = "ITX";
+    } else if (/\batx\b/.test(lower)) {
+      specs.formFactor = "ATX";
+    }
 
     if (category === ProductCategory.PSU) {
-      const wattMatch = lower.match(/\b(\d{3,4})\s*w\b/);
+      const wattMatch = lower.match(/\b(\d{3,4})\s*w(?:att)?s?\b/);
       if (wattMatch) specs.wattage = parseInt(wattMatch[1], 10);
     }
 

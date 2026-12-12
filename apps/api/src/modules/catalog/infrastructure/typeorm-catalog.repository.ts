@@ -69,6 +69,21 @@ export class TypeOrmCatalogRepository implements ICatalogRepository {
       .getRawMany<FuzzyCandidate>();
   }
 
+  findAll(): Promise<CanonicalProductEntity[]> {
+    return this.repo.find();
+  }
+
+  async updateNormalization(
+    id: string,
+    data: {
+      normalizedName: string;
+      variantSignature: string | null;
+      specs: ProductSpecs;
+    },
+  ): Promise<void> {
+    await this.repo.update(id, data);
+  }
+
   async searchFuzzy(
     params: ProductSearchParams,
   ): Promise<{ items: CanonicalProductEntity[]; total: number }> {

@@ -5,7 +5,7 @@ import global_config from "@/config/global_config";
 import { PostgresDatabaseProviderModule } from "@/providers/database/postgres/provider.module";
 import { CatalogModule } from "@/src/modules/catalog/catalog.module";
 import { IngestionModule } from "@/modules/ingestion/ingestion.module";
-import { PcBuilderModule } from "@/modules/pc-builder/pc-builder.module";
+import { PcBuilderModule } from "@/src/modules/pc-builder/presentation/pc-builder.module";
 import { AppController } from "@/src/app.controller";
 import { AppService } from "@/src/app.service";
 import { MatchingModule } from "@/modules/matching/matching.module";

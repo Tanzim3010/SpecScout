@@ -88,6 +88,21 @@ export class CatalogFacade {
     return this.catalogRepo.findAllSlugs();
   }
 
+  getAllCanonicals(): Promise<CanonicalProductEntity[]> {
+    return this.catalogRepo.findAll();
+  }
+
+  updateCanonicalNormalization(
+    id: string,
+    data: {
+      normalizedName: string;
+      variantSignature: string | null;
+      specs: ProductSpecs;
+    },
+  ): Promise<void> {
+    return this.catalogRepo.updateNormalization(id, data);
+  }
+
   bulkCreateCanonical(
     items: Parameters<ICatalogRepository["bulkCreateCanonical"]>[0],
   ) {
