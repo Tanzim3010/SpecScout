@@ -8,6 +8,7 @@ import { TypeOrmCatalogRepository } from "@/modules/catalog/infrastructure/typeo
 import { CatalogFacade } from "@/modules/catalog/catalog.facade";
 import { CatalogService } from "@/modules/catalog/application/catalog.service";
 import { CatalogController } from "@/modules/catalog/presentation/catalog.controller";
+import { CacheModule } from "@/providers/cache/cache.module";
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { CatalogController } from "@/modules/catalog/presentation/catalog.contro
     },
     CatalogFacade,
     CatalogService,
+    CacheModule,
   ],
   exports: [CatalogFacade],
 })

@@ -4,6 +4,8 @@ import { CatalogFacade } from "@/modules/catalog/catalog.facade";
 import { ProductSpecs } from "@/modules/catalog/entities/canonical-product.entity";
 import { IngestionFacade } from "@/modules/ingestion/ingestion.facade";
 import { TitleNormalizerService } from "@/modules/matching/domain/title-normalizer.service";
+import { EventEmitter2 } from "@nestjs/event-emitter";
+import { DOMAIN_EVENTS } from "@/common/events/domain-events";
 
 interface InMemoryCandidate {
   id: string;
@@ -42,6 +44,7 @@ export class ProductMatcherService {
     private readonly catalogFacade: CatalogFacade,
     private readonly ingestionFacade: IngestionFacade,
     private readonly normalizer: TitleNormalizerService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async runBatchMatch(): Promise<{
@@ -235,6 +238,8 @@ export class ProductMatcherService {
       `Batch match complete: checked=${ordered.length}, autoMatched=${autoMatched}, created=${inserted.length}, flagged=${flaggedReview}`,
     );
 
+    this.eventEmitter.emit(DOMAIN_EVENTS.CATALOG_BATCH_UPDATED);
+
     return {
       totalChecked: ordered.length,
       autoMatched,
@@ -285,6 +290,7 @@ export class ProductMatcherService {
         }),
       );
     }
+    this.eventEmitter.emit(DOMAIN_EVENTS.CATALOG_BATCH_UPDATED);
     return { updated: all.length };
   }
 }
