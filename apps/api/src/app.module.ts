@@ -9,7 +9,7 @@ import { PcBuilderModule } from "@/src/modules/pc-builder/presentation/pc-builde
 import { AppController } from "@/src/app.controller";
 import { AppService } from "@/src/app.service";
 import { MatchingModule } from "@/modules/matching/matching.module";
-
+import { CacheModule } from "@/providers/cache/cache.module";
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -22,6 +22,7 @@ import { MatchingModule } from "@/modules/matching/matching.module";
     IngestionModule,
     MatchingModule,
     PcBuilderModule,
+    CacheModule,
   ],
   controllers: [AppController],
   providers: [AppService],
